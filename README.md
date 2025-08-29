@@ -40,4 +40,4 @@ Photo Handling: PHPickerViewController with metadata access
 Map Components: MKMapView with custom MKAnnotationView subclass
 Navigation: Segue-based navigation with data passing between view controllers
 
-<img src="lab0-recording.gif" width="400" alt="Lab 0 Demo">
+<img src="lab1-recording.gif" width="400" alt="Lab 0 Demo">
