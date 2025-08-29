@@ -21,15 +21,22 @@ class TaskDetailViewController: UIViewController {
 
     // MapView outlet
     @IBOutlet private weak var mapView: MKMapView!
-
+    @IBOutlet weak var viewPhoto: UIButton!
+    
     var task: Task!
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
         // TODO: Register custom annotation view
+        
+        // Register custom annotation view
+        mapView.register(TaskAnnotationView.self, forAnnotationViewWithReuseIdentifier: TaskAnnotationView.identifier)
 
         // TODO: Set mapView delegate
+        
+        // Set mapView delegate
+        mapView.delegate = self
 
         // UI Candy
         mapView.layer.cornerRadius = 12
@@ -56,6 +63,8 @@ class TaskDetailViewController: UIViewController {
 
         mapView.isHidden = !task.isComplete
         attachPhotoButton.isHidden = task.isComplete
+        
+        viewPhoto.isHidden = !task.isComplete
     }
 
     @IBAction func didTapAttachPhotoButton(_ sender: Any) {
@@ -129,7 +138,22 @@ class TaskDetailViewController: UIViewController {
 
 
         // TODO: Add annotation to map view
+        
+        // Add an annotation to the map view based on image location.
+        let annotation = MKPointAnnotation()
+        annotation.coordinate = coordinate
+        mapView.addAnnotation(annotation)
+
     }
+    
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        if segue.identifier == "PhotoSegue" {
+            if let photoVC = segue.destination as? PhotoViewController {
+                photoVC.task = task   // hand over the task (which has the image)
+            }
+        }
+    }
+
 }
 
 extension TaskDetailViewController: PHPickerViewControllerDelegate {
@@ -229,5 +253,22 @@ extension TaskDetailViewController {
         alertController.addAction(action)
 
         present(alertController, animated: true)
+    }
+    
+}
+
+extension TaskDetailViewController: MKMapViewDelegate {
+    // Implement mapView(_:viewFor:)
+    func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+
+        guard let annotationView = mapView.dequeueReusableAnnotationView(
+            withIdentifier: TaskAnnotationView.identifier,
+            for: annotation
+        ) as? TaskAnnotationView else {
+            fatalError("Unable to dequeue TaskAnnotationView")
+        }
+
+        annotationView.configure(with: task.image)
+        return annotationView
     }
 }
